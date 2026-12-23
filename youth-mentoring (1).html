@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Youth Mentoring | JNNCE Community Project</title>
+<meta name="claude:search" content="Youth Mentoring is a demo website for first-year engineering students. Visitors browse sample mentors, learning resources and career guidance, register, and submit doubts.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f4d;--blue:#1f5fd0;--sky:#e8f1fc;--line:#cbdcf3;--text:#22304f}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--text);background:#fff}
+h1,h2,h3,.brand{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--navy);line-height:1.15;margin:0 0 .5em}
+h1{font-size:clamp(2.3rem,6vw,4.2rem)}h2{font-size:clamp(1.6rem,3vw,2.2rem)}a{color:var(--blue)}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:12px 6%;background:#fff;border-bottom:1px solid var(--line)}
+.brand{font-size:1.35rem;margin:0;text-decoration:none}nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--navy);font-weight:600;border-bottom:2px solid transparent}nav a.on{border-color:var(--blue)}#menu{display:none}
+main{min-height:65vh;outline:0;animation:in .35s}@keyframes in{from{opacity:0}}
+section{padding:56px 6%}.tint{background:var(--sky)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center}
+.panel{background:var(--navy);color:#fff;padding:28px;border-radius:28px 28px 28px 4px}.panel h2{color:#fff;font-size:1.4rem}
+.panel a{display:block;color:#fff;text-decoration:none;padding:13px 4px;border-top:1px solid #ffffff30;transition:padding .2s}.panel a:hover{padding-left:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;transition:border-color .2s}.card:hover{border-color:var(--blue)}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--sky);color:var(--navy);display:grid;place-items:center;font-weight:700;margin-bottom:12px}
+.tags span{display:inline-block;background:var(--sky);border-radius:20px;padding:2px 10px;margin:0 6px 6px 0;font-size:.85rem}
+.btn{display:inline-block;background:var(--blue);color:#fff;border:2px solid var(--blue);border-radius:8px;padding:9px 20px;font:600 1rem Figtree,sans-serif;cursor:pointer;text-decoration:none;transition:.2s}
+nav a.btn{color:#fff}.btn:hover{background:var(--navy);border-color:var(--navy)}.ghost{background:transparent;color:var(--blue)}.ghost:hover{color:#fff}.btn:disabled{opacity:.55;cursor:default}
+form{display:grid;gap:12px;max-width:560px}label{font-weight:600;display:grid;gap:4px}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff}
+:focus-visible{outline:3px solid #7fb0ff;outline-offset:2px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}.filters input{max-width:320px}
+.chat{max-width:620px;border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}
+.log{height:240px;overflow:auto}.msg{max-width:80%;width:fit-content;padding:8px 14px;border-radius:14px;margin:8px 0;background:var(--sky);overflow-wrap:anywhere}
+.me{margin-left:auto;background:var(--navy);color:#fff}.row{display:flex;gap:8px;margin-top:10px}
+footer{background:var(--navy);color:#dbe7fb;padding:36px 6%;font-size:.95rem}
+#toast{position:fixed;bottom:20px;right:20px;max-width:90vw;background:var(--navy);color:#fff;padding:12px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s}#toast.show{opacity:1}
+@media(max-width:860px){.hero{grid-template-columns:1fr}#menu{display:block;background:none;border:0;font-size:1.6rem;color:var(--navy)}nav{display:none;width:100%;flex-direction:column;align-items:flex-start;padding-top:10px}nav.open{display:flex}section{padding:40px 5%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{top:env(safe-area-inset-top,0px)}
+</style>
+</head><body>
+<header><a class="brand" href="#home">Youth Mentoring</a>
+<button id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
+<nav id="nav"></nav></header>
+<main id="app" tabindex="-1"></main>
+<footer><b>Youth Mentoring Website</b>
+<p>A community project by the Department of Robotics and Artificial Intelligence, Jawaharlal Nehru New College of Engineering (JNNCE), Shivamogga.</p>
+<p>Team: Mohammed Fouzan Ahmed (4JN25RI030), K Mohammed Shaffin (4JN25RI025), Nawaz Qureshi (4JN25RI033), Vishwas V Patil (4JN25RI060)<br>Project guide: Aakash Sir</p></footer>
+<div id="toast" role="status"></div>
+<script>
+// Replace these SAMPLE profiles with real mentors. "id" must stay unique.
+const CATEGORIES=['Programming and Coding','Mathematics and Engineering Subjects','Robotics and Artificial Intelligence','Communication Skills','Career Guidance','Technical Skills'];
+const MENTORS=[
+ ['m1','Sample Mentor A',0,'Senior student who helps beginners write and debug their first programs.',['C','Python','Debugging']],
+ ['m2','Sample Mentor B',1,'Explains first-year maths and core subjects step by step.',['Calculus','Linear algebra','Exam planning']],
+ ['m3','Sample Mentor C',2,'Guides first robot builds and first AI projects.',['Arduino','Sensors','Machine learning']],
+ ['m4','Sample Mentor D',3,'Helps students speak up in class and present with confidence.',['Presentations','Spoken English','Reports']],
+ ['m5','Sample Mentor E',4,'Talks through branches, internships and higher studies.',['Roadmaps','Internships','Higher studies']],
+ ['m6','Sample Mentor F',5,'Introduces the tools engineers use every day.',['Git','Linux','Web basics']]
+].map(([id,name,c,intro,skills])=>({id,name,category:CATEGORIES[c],intro,skills}));
+// For your own notes: put the PDF in /files and set file:'files/name.pdf'
+const RESOURCES=[
+ {cat:'Mathematics',title:'Engineering mathematics notes',text:'Your mentors’ unit-wise notes.',file:''},
+ {cat:'Mathematics',title:'Single variable calculus (MIT OpenCourseWare)',text:'Free lectures and problem sets.',url:'https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/'},
+ {cat:'Programming',title:'Programming tutorials and courses (NPTEL)',text:'Courses from IITs and IISc.',url:'https://nptel.ac.in/'},
+ {cat:'C',title:'C language reference',text:'Syntax and standard library.',url:'https://en.cppreference.com/w/c'},
+ {cat:'Python',title:'Official Python tutorial',text:'Start here for Python.',url:'https://docs.python.org/3/tutorial/'},
+ {cat:'Robotics and AI',title:'Elements of AI',text:'Beginner course on AI ideas.',url:'https://www.elementsofai.com/'},
+ {cat:'Robotics and AI',title:'ROS documentation',text:'Robot software, for when you are ready.',url:'https://docs.ros.org/'},
+ {cat:'First-year study',title:'VTU website',text:'Check the current scheme and syllabus.',url:'https://vtu.ac.in/'},
+ {cat:'First-year study',title:'First-year study material pack',text:'Notes shared by seniors.',file:''},
+ {cat:'Communication',title:'British Council LearnEnglish',text:'Speaking, writing and listening practice.',url:'https://learnenglish.britishcouncil.org/'}
+];
+const CAREERS=[
+ ['Artificial Intelligence and Machine Learning','Build systems that learn from data.','Learn Python, statistics and linear algebra, then train a small model.'],
+ ['Robotics','Design machines that sense, decide and move.','Start with Arduino, basic electronics and one line-following robot.'],
+ ['Software development','Create apps, websites and services.','Practise problem solving, learn Git and finish small projects.'],
+ ['Core and other engineering careers','Design, manufacturing, electronics, civil infrastructure and public sector roles.','Get your fundamentals strong and visit labs and industries.'],
+ ['Higher studies','M.Tech, MS, MBA or research.','Keep your grades steady and ask faculty about exams such as GATE.'],
+ ['Internships','Learn how real teams work.','Build two projects and a one-page resume before applying.'],
+ ['Technical skill development','Skills that help in every branch.','Pick one skill each semester and show it through a project.']
+];
+// Data layer: swap load/save for API calls when you add a real backend.
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('ym_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('ym_'+k,JSON.stringify(v));return true}catch{toast('Could not save. Check browser storage settings.');return false}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const me=()=>load('users',[]).find(u=>u.email===load('session'));
+const mine=k=>load(k,[]).filter(x=>x.email===me()?.email);
+const add=(k,v)=>save(k,[...load(k,[]),v]);
+function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3500)}
+async function hash(s){if(!crypto.subtle)return btoa(encodeURIComponent(s));const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const field=(label,name,type='text',val='',extra='')=>`<label>${label}<input name="${name}" type="${type}" value="${esc(val)}" required ${extra}></label>`;
+const area=(label,name)=>`<label>${label}<textarea name="${name}" rows="4" required minlength="10"></textarea></label>`;
+const select=(label,name,opts,val)=>`<label>${label}<select name="${name}" required><option value="">Choose one</option>${opts.map(o=>`<option ${o==val?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+const profileFields=u=>field('Full name','name','text',u.name,'minlength="3"')+field('College','college','text',u.college||'JNNCE, Shivamogga')+select('Department','dept',['Robotics and AI','Computer Science','Information Science','AI and ML','Electronics and Communication','Electrical','Mechanical','Civil','Other'],u.dept)+select('Semester','sem',['1','2'],u.sem);
+const linked=id=>mine('links').some(l=>l.mentor===id);
+const mentorCard=m=>`<article class="card"><div class="avatar">${m.name.slice(-1)}</div><h3>${m.name}</h3><p><b>${m.category}</b><br><small>Sample profile</small></p><p>${m.intro}</p><p class="tags">${m.skills.map(s=>`<span>${s}</span>`).join('')}</p><button class="btn" data-connect="${m.id}" ${linked(m.id)?'disabled':''}>${linked(m.id)?'Connected':'Connect with Mentor'}</button></article>`;
+const resourceCard=r=>`<article class="card"><p class="tags"><span>${r.cat}</span></p><h3>${r.title}</h3><p>${r.text}</p>${r.url?`<a href="${r.url}" target="_blank" rel="noopener">Open resource</a>`:r.file?`<a href="${r.file}" download>Download file</a>`:'<small>File not added yet</small>'}</article>`;
+const page=(title,body,cls='')=>`<section class="${cls}"><h2>${title}</h2>${body}</section>`;
+const grid=a=>`<div class="grid">${a.join('')}</div>`;
+const card=(t,p)=>`<article class="card"><h3>${t}</h3><p>${p}</p></article>`;
+
+const views={
+home:()=>`<section class="hero"><div><h1>Find Your Mentor. Build Your Future.</h1><p>Youth Mentoring connects first-year engineering students with seniors and experienced mentors for academic help, technical learning and career guidance.</p><a class="btn" href="#register">Register</a> <a class="btn ghost" href="#login">Login</a></div><div class="panel"><h2>What do you need help with?</h2>${CATEGORIES.map((c,i)=>`<a href="#mentors-${i}">${c}</a>`).join('')}</div></section>`
++page('Featured mentors',grid(MENTORS.slice(0,3).map(mentorCard)),'tint')
++page('Learning resources',grid([card('Study materials','Maths, first-year subjects and communication.'),card('Coding','C and Python resources for beginners.'),card('Robotics and AI','First steps into building intelligent machines.')])+'<p><a href="#resources">See all resources</a></p>')
++page('Why choose our mentoring platform?',grid([card('Made for first year','Help with the problems you meet in semesters 1 and 2.'),card('Guidance from people nearby','Seniors and mentors who know your college.'),card('Everything in one place','Mentors, resources, career advice and doubts.')]),'tint')
++page('New to engineering? Start here','<p>Create your student account and connect with your first mentor.</p><a class="btn" href="#register">Register now</a>'),
+mentors:i=>page('Mentor directory',`<p>These are sample profiles, to be replaced with real mentors.</p><div class="filters"><input id="q" type="search" placeholder="Search name or skill" aria-label="Search mentors"><select id="cat" aria-label="Category" style="max-width:340px"><option value="">All categories</option>${CATEGORIES.map((c,n)=>`<option ${String(n)===i?'selected':''}>${c}</option>`).join('')}</select></div><div id="list" class="grid"></div>`),
+resources:()=>page('Learning resources',`<div class="filters">${['All',...new Set(RESOURCES.map(r=>r.cat))].map(c=>`<button class="btn ghost" data-cat="${c}">${c}</button>`).join('')}</div><div id="list" class="grid">${RESOURCES.map(resourceCard).join('')}</div>`),
+careers:()=>page('Career guidance','<p>You do not have to choose a career in first year. Explore, try small projects and talk to a mentor.</p>'+grid(CAREERS.map(c=>card(c[0],`${c[1]}<br><br><b>First step:</b> ${c[2]}`)))+'<p><a class="btn" href="#mentors-4">Talk to a career mentor</a></p>'),
+register:()=>page('Create your student account',`<form id="register">${profileFields({})}${field('Email','email','email')}${field('Password (at least 8 characters)','password','password','','minlength="8"')}<button class="btn">Register</button></form><p>Demo only: do not use a real password. <a href="#login">Already registered? Login</a></p>`),
+login:()=>page('Login',`<form id="login">${field('Email','email','email')}${field('Password','password','password')}<button class="btn">Login</button></form><p><a href="#register">Create an account</a></p>`),
+doubts:()=>me()?page('Ask a doubt',`<form id="doubt">${select('Category','category',CATEGORIES)}${field('Subject or topic','topic')}${area('Describe your difficulty','text')}<button class="btn">Submit doubt</button></form>`)+page('Message a mentor',chat(),'tint'):page('Ask a doubt','<p>Login to submit doubts and message your mentors.</p><a class="btn" href="#login">Login</a>'),
+contact:()=>page('Contact us',`<form id="contact">${field('Name','name','text',me()?.name)}${field('USN','usn','text','','pattern="[0-9][A-Za-z]{2}[0-9]{2}[A-Za-z]{2}[0-9]{3}" title="Example format: 4JN25RI000"')}${field('Email','email','email',me()?.email)}${field('Subject','subject')}${area('Message','message')}<button class="btn">Submit</button></form>`),
+dashboard:()=>{const u=me();if(!u)return views.login();const l=mine('links'),d=mine('doubts');
+return page(`Welcome, ${esc(u.name)}`,`<p><a href="#mentors">Available mentors</a> | <a href="#resources">Learning resources</a> | <a href="#careers">Career guidance</a> | <a href="#doubts">Ask or message</a></p>`)
++page('Mentoring connections',l.length?grid(l.map(x=>mentorCard(MENTORS.find(m=>m.id===x.mentor)))):'<p>No connections yet. <a href="#mentors">Choose a mentor</a></p>','tint')
++page('Submitted doubts',d.length?grid(d.map(x=>card(esc(x.topic),`${esc(x.text)}<br><small>${esc(x.category)} | ${x.date} | Waiting for a mentor</small>`))):'<p>No doubts yet. <a href="#doubts">Ask your first one</a></p>')
++page('Your profile',`<p>${esc(u.email)}</p><form id="profile">${profileFields(u)}<button class="btn">Save profile</button></form>`,'tint')}
+};
+function chat(){const l=mine('links');if(!l.length)return '<p><a href="#mentors">Connect with a mentor</a> to start a conversation.</p>';
+return `<div class="chat"><p>Demonstration: replies are automatic, not from a real person.</p><select id="who" aria-label="Mentor">${l.map(x=>`<option value="${x.mentor}">${MENTORS.find(m=>m.id===x.mentor).name}</option>`).join('')}</select><div class="log" id="log"></div><form id="send" class="row"><input name="text" aria-label="Message" placeholder="Type your message" required><button class="btn">Send</button></form></div>`}
+function drawChat(){const log=$('#log');if(!log)return;log.innerHTML=mine('messages').filter(m=>m.mentor===$('#who').value).map(m=>`<div class="msg ${m.me?'me':''}">${esc(m.text)}</div>`).join('');log.scrollTop=log.scrollHeight}
+function filterMentors(){const q=$('#q').value.toLowerCase().trim(),c=$('#cat').value;const r=MENTORS.filter(m=>(!c||m.category===c)&&[m.name,m.category,...m.skills].join(' ').toLowerCase().includes(q));$('#list').innerHTML=r.length?r.map(mentorCard).join(''):'<p>No mentor matches. Try another word or category.</p>'}
+function render(){const [name,arg]=(location.hash.slice(1)||'home').split('-');const v=views[name]?name:'home';
+$('#app').innerHTML=views[v](arg);
+const links=[['home','Home'],['mentors','Mentors'],['resources','Resources'],['careers','Careers'],['doubts','Doubts'],['contact','Contact']];
+$('#nav').innerHTML=links.map(([h,t])=>`<a href="#${h}" class="${h===v?'on':''}">${t}</a>`).join('')+(me()?'<a href="#dashboard">Dashboard</a><button class="btn ghost" data-logout>Logout</button>':'<a href="#login">Login</a><a class="btn" href="#register">Register</a>');
+$('#nav').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');
+if(v==='mentors')filterMentors();drawChat()}
+const go=h=>location.hash===h?render():location.hash=h;
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+if(t.id==='menu')t.setAttribute('aria-expanded',$('#nav').classList.toggle('open'));
+if('logout'in t.dataset){localStorage.removeItem('ym_session');go('#home')}
+if(t.dataset.connect){if(!me()){toast('Login or register to connect with a mentor.');return go('#login')}
+ if(add('links',{email:me().email,mentor:t.dataset.connect})){t.disabled=true;t.textContent='Connected';toast('Connected. You can now message this mentor from Doubts.')}}
+if(t.dataset.cat)$('#list').innerHTML=RESOURCES.filter(r=>t.dataset.cat==='All'||r.cat===t.dataset.cat).map(resourceCard).join('')});
+document.addEventListener('input',e=>{if(e.target.id==='q'||e.target.id==='cat')filterMentors()});
+document.addEventListener('change',e=>{if(e.target.id==='who')drawChat()});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+for(const k in d)if(k!=='password'){d[k]=d[k].trim();if(!d[k])return toast('Fields cannot be only spaces.')}
+if(d.email)d.email=d.email.toLowerCase();const users=load('users',[]),date=new Date().toLocaleDateString('en-IN');
+if(f.id==='register'){if(users.some(u=>u.email===d.email))return toast('That email is already registered. Please login.');
+ d.password=await hash(d.password);if(add('users',d)&&save('session',d.email)){toast('Account created.');go('#dashboard')}}
+if(f.id==='login'){const p=await hash(d.password);if(!users.some(u=>u.email===d.email&&u.password===p))return toast('Email or password is incorrect.');save('session',d.email);go('#dashboard')}
+if(f.id==='profile'&&save('users',users.map(u=>u.email===me().email?{...u,...d}:u))){toast('Profile saved.');render()}
+if(f.id==='doubt'&&add('doubts',{...d,email:me().email,date})){toast('Doubt submitted. See it on your dashboard.');f.reset()}
+if(f.id==='contact'&&add('contacts',{...d,date})){toast('Message saved in this demo. It is not sent to anyone yet.');f.reset()}
+if(f.id==='send'){const base={email:me().email,mentor:$('#who').value};add('messages',{...base,text:d.text,me:true});add('messages',{...base,text:'Demo reply: thanks for your question. Tell me what you have tried so far.'});f.reset();drawChat()}});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});render();
+</script>
+</body></html>
